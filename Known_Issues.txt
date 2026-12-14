@@ -1,0 +1,83 @@
+======================================================================
+               Known Issues & Modifications Log - HW3
+======================================================================
+name: Niv Kalbo
+----------------------------------------------------------------------
+Version / Assignment Details:
+----------------------------------------------------------------------
+* Course: Object-Oriented Design (10119)
+* Assignment: Homework 3
+
+----------------------------------------------------------------------
+Modifications Log (SOLID Refactoring):
+----------------------------------------------------------------------
+
+[ General / System ]
+* Extracted UI and input logic from 'Main' into a new 'CollegeUI' class (SRP).
+* Refactored 'managingClass' into 'College', acting as the central controller for the system.
+
+[ Main.java ]
+* Stripped out all switch-case logic, UI prints, and business logic.
+* Now only responsible for initialization, setting the shutdown hook, and launching 'CollegeUI'.
+
+[ CollegeUI.java ] (NEW)
+* Handles all Scanner inputs, menu printing, and user-facing messages.
+* Instantiates Lecturer objects directly, adhering to simple logic.
+
+[ College.java ] (Renamed from managingClass.java)
+* Acts as the main business logic manager for the system (SRP). 
+* Methods no longer take raw inputs from users, but receive valid objects or primitives.
+* Added missing null checks in methods like docVsProf and compareCommittees.
+
+[ Lecturer.java Hierarchy ]
+* Converted 'Lecturer' to an 'abstract' class.
+* Removed condition-specific fields like 'articles' and 'ProfessorshipInstitution'.
+* Created subclasses 'RegularLecturer' (for BACHELOR/MASTER), 'Doctor' (for PHD), and 'Professor' (extends 'Doctor').
+* Satisfies OCP (new degree types require only a new subclass) and LSP (subclasses replace base without breaking functionality).
+* Satisfies ISP by removing 'addArticles' and 'getAmountOfArticles' and moving them to 'Publishable'.
+
+[ Publishable.java ] (NEW)
+* Interface for lecturers that can publish articles (Doctor, Professor), adhering to ISP.
+
+[ DataManager.java ]
+* Converted to a regular class responsible only for I/O operations (SRP).
+
+[ Comparators ] (NEW)
+* Created 'LecturerNameComparator' and 'LecturerSalaryComparator' classes implementing 'Comparator<Lecturer>'.
+* Extracted the sorting criteria logic out of the main logic to adhere to OCP.
+
+----------------------------------------------------------------------
+Modifications Log (Design Patterns):
+----------------------------------------------------------------------
+
+[ CourseFactory.java ] (NEW)
+* Implemented the Factory Method pattern.
+* Centralizes the creation logic of different course types (Lecture, Seminar).
+
+[ Component.java ] (NEW)
+* Implemented the Composite pattern.
+* A common interface for both single units (Course) and compound units (Department).
+* Contains the 'printDetails(String indent)' method to support recursive tree printing.
+
+[ Department.java & Course.java ]
+* Updated to implement the 'Component' interface.
+* Department now holds a List of Components, allowing it to store both Courses and Sub-Departments seamlessly.
+* Handled indentation logic for clean hierarchical printing.
+
+[ Command.java & UpdateCommand.java ] (NEW)
+* Implemented the Command pattern to encapsulate actions as objects.
+* UpdateCommand stores the target department and the unit to add, supporting both execute() and undo() operations.
+
+[ CommandHistoryManager.java ] (NEW)
+* Manages a Stack of executed Commands to support the Undo feature for the current session.
+
+----------------------------------------------------------------------
+Known Issues & Limitations:
+----------------------------------------------------------------------
+
+[ Undo / Command Pattern ]
+* The Undo history (command stack) is not saved between program runs. When the system restarts, previous actions cannot be undone. This is by design to prevent reference errors with newly loaded objects in memory.
+* The Undo operation is global for the whole system. It reverses the last action made anywhere, rather than letting the user choose a specific department to undo. This was chosen to keep the architecture simple and avoid circular dependencies.
+======================================================================
+
+======================================================================
